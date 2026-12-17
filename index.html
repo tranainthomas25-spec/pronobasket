@@ -117,7 +117,8 @@ td.g{font:700 16px "Barlow Condensed",sans-serif;color:var(--gold2)}
   <button data-tab="joueurs"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Joueurs</button>
 </nav>
 <div class="veil hidden" id="veil"><div class="sheet" id="sheet"></div></div>
-<script src="equipes.js?v=7"></script>
+<script src="equipes.js?v=8"></script>
+<script src="../hoopradar/absents.js?v=1"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -308,6 +309,7 @@ function vueTop(ev) {
   if (!gs.length && !avenir.length) h += `<p class="empty">Pas de match à venir ce jour-là.<br>Regarde demain.</p>`;
   return h + `<p class="note">💡 Joue un pari seulement si la cote du bookmaker est au moins égale à la « cote ≥ » affichée, avec 1 à 2 % de ta bankroll.</p>`;
 }
+const hrBoxB = g => { const P = g.p; if (!P || g.lig.c !== 'nba' || g.etat === 'post' || !window.HR || !HR.ready('nba')) return ''; const r = HR.nba(g.dom, g.ext, P.mm, P.sig); return r ? HR.box('nba', [[g.dom, P.pD, r.dom], [g.ext, P.pE, r.ext]]) : ''; };
 function vueMatchs() {
   const gs = EQ.matchs(S.jour);
   let h = chipsJour() + chipsLig(gs) + etatEq();
@@ -323,6 +325,7 @@ function vueMatchs() {
     if (P) h += `<div class="mini"><div><span>Score attendu</span><b>${Math.round(P.mD)} – ${Math.round(P.mE)}</b><i>${Math.round(P.mT)} pts</i></div>
       <div><span>Total sûr</span><b>Plus de ${n1(P.lSur)}</b><i>${pc(P.pSur)}</i></div>${P.faible ? '<div><span>⚠ Peu de matchs joués</span></div>' : ''}</div>`;
     else h += '<div class="mini"><div><span>Pas encore assez de matchs pour un prono</span></div></div>';
+    h += hrBoxB(g);
     h += `<button class="more">Over/under, écarts, quart-temps${g.lig.c === 'nba' ? ', joueurs' : ''}</button></div>`;
   });
   return h + '</div>';
@@ -386,7 +389,7 @@ function ficheEq(g, ouvrirJ) {
   let onglet = ouvrirJ ? 'j' : 'eq';
   const corps = () => (nba || eu.length ? `<div class="seg" style="grid-template-columns:1fr 1fr"><button data-ong="eq" class="${onglet === 'eq' ? 'on' : ''}">Équipes</button><button data-ong="j" class="${onglet === 'j' ? 'on' : ''}">Joueurs</button></div>` : '') +
     (onglet === 'eq' ? tableEquipe(g) : nba ? tableJoueurs(nba) : tableJoueurs(null, eu));
-  ouvrir(`<h3>${esc(g.dom)} – ${esc(g.ext)}</h3><div class="sub">${esc(g.lig.nom)} · ${dateCourte(g.date)} · ${heure(g.date)}${g.etat !== 'pre' && g.sd != null ? ' · score ' + g.sd + '-' + g.se : ''}</div><div id="fc">${corps()}</div>`);
+  ouvrir(`<h3>${esc(g.dom)} – ${esc(g.ext)}</h3><div class="sub">${esc(g.lig.nom)} · ${dateCourte(g.date)} · ${heure(g.date)}${g.etat !== 'pre' && g.sd != null ? ' · score ' + g.sd + '-' + g.se : ''}</div>${hrBoxB(g)}<div id="fc">${corps()}</div>`);
   $('#sheet').onclick = e => {
     const o = e.target.closest('[data-ong]'); if (o) { onglet = o.dataset.ong; $('#fc').innerHTML = corps(); return; }
     const b = e.target.closest('[data-fcat]'); if (b) { S.cat = b.dataset.fcat; $('#fc').innerHTML = corps(); }
@@ -436,6 +439,7 @@ async function demarrer(force) {
 $('#btnRefresh').addEventListener('click', () => demarrer(true));
 setInterval(() => { if (!document.hidden && S.tab === 'matchs') EQ.telecharger(false, rendre).then(rendre); }, 60e3);
 demarrer(false);
+if (window.HR) { HR.onUpdate(() => rendre()); HR.load('nba').catch(() => {}); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

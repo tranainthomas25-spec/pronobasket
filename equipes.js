@@ -205,7 +205,7 @@
     // ligne « sûre » du total : ~80 % de chances
     const lSur = demi(mT - 0.84 * M.sigT), pSur = plus(mT, M.sigT, lSur);
     return { mD, mE, mm, mT, pD, pE: 1 - pD, totaux, fav, ecarts, totD: eqT(mD), totE: eqT(mE), quarts, mt, lSur, pSur,
-      faible: Math.min(d.n, e.n) < 5, nMin: Math.min(d.n, e.n),
+      sig: M.sigM, faible: Math.min(d.n, e.n) < 5, nMin: Math.min(d.n, e.n),
       oD: e.def / M.Lm, oE: d.def / M.Lm };   // défense de l'adversaire (+ = encaisse plus que la moyenne)
   }
 
